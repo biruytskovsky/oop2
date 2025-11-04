@@ -1,0 +1,9 @@
+{
+  "ctrl++": "VolumeUpCommand",
+  "ctrl+-": "VolumeDownCommand",
+  "ctrl+p": "MediaPlayerCommand",
+  "a": "KeyCommand",
+  "b": "KeyCommand",
+  "c": "KeyCommand",
+  "d": "KeyCommand"
+}

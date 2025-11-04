@@ -1,0 +1,13 @@
+a
+b
+c
+undo
+undo
+redo
+ctrl++ => volume increased +20%
+ctrl+- => volume decreased -20%
+ctrl+p => media player launched
+d
+undo
+undo => media player closed
+Current output: ab
