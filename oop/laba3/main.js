@@ -1,16 +1,10 @@
-/**
- * Интерфейс фильтра
- * @interface ILogFilter
- * @method match(text: string): boolean
- */
+const fs = require('fs');
+const net = require('net');
+const os = require('os');
 
-/**
- * Интерфейс обработчика
- * @interface ILogHandler
- * @method handle(text: string): void
- */
 
-// Фильтр по простому тексту
+
+
 class SimpleLogFilter {
     constructor(pattern) {
         this.pattern = pattern;
@@ -21,7 +15,7 @@ class SimpleLogFilter {
     }
 }
 
-// Фильтр по регулярному выражению
+
 class ReLogFilter {
     constructor(pattern) {
         this.regex = new RegExp(pattern);
@@ -32,18 +26,16 @@ class ReLogFilter {
     }
 }
 
-const fs = require('fs');
-const net = require('net');
-const os = require('os');
 
-// Консольный обработчик
+
+
 class ConsoleHandler {
     handle(text) {
         console.log(text);
     }
 }
 
-// Файловый обработчик
+
 class FileHandler {
     constructor(filename) {
         this.filename = filename;
@@ -54,7 +46,7 @@ class FileHandler {
     }
 }
 
-// Сокетный обработчик (TCP)
+
 class SocketHandler {
     constructor(host, port) {
         this.host = host;
@@ -69,13 +61,14 @@ class SocketHandler {
     }
 }
 
-// Syslog-подобный обработчик (запись в системный лог через console.log для упрощения)
+
 class SyslogHandler {
     handle(text) {
         const timestamp = new Date().toISOString();
         console.log(`[SYSLOG ${timestamp}] ${text}`);
     }
 }
+
 
 class Logger {
     constructor(filters = [], handlers = []) {
@@ -84,13 +77,28 @@ class Logger {
     }
 
     log(text) {
-        // Проверяем все фильтры
         const passed = this.filters.every(filter => filter.match(text));
         if (passed) {
             this.handlers.forEach(handler => handler.handle(text));
         }
     }
 }
+
+
+
+function startLogServer() {
+    const server = net.createServer(socket => {
+        socket.on('data', data => {
+            console.log(`[SERVER ПРИНЯЛ]: ${data.toString().trim()}`);
+        });
+    });
+
+    server.listen(9000, '127.0.0.1', () => {
+        console.log("🔌 Сервер для логов запущен на 127.0.0.1:9000");
+    });
+}
+
+
 
 function demo() {
     // Фильтры
@@ -101,15 +109,27 @@ function demo() {
     const consoleHandler = new ConsoleHandler();
     const fileHandler = new FileHandler("logs.txt");
     const syslogHandler = new SyslogHandler();
+    const socketHandler = new SocketHandler('127.0.0.1', 9000); 
 
-    // Создаем логгер с фильтрами и обработчиками
-    const logger = new Logger([filter1, filter2], [consoleHandler, fileHandler, syslogHandler]);
+    
+    const logger = new Logger([filter1, filter2], [
+        consoleHandler,
+        fileHandler,
+        syslogHandler,
+        socketHandler  
+    ]);
 
-    // Тестовые сообщения
-    logger.log("ERROR: Critical failure in module");   // пройдет фильтры
-    logger.log("INFO: Module started");               // не пройдет фильтры
-    logger.log("ERROR: Minor issue");                 // не пройдет фильтры
-    logger.log("Critical ERROR: System down");       // пройдет фильтры
+    
+    logger.log("ERROR: Critical failure in module");   
+    logger.log("INFO: Module started");               
+    logger.log("ERROR: Minor issue");                 
+    logger.log("Critical ERROR: System down");        
 }
 
-demo();
+
+
+
+startLogServer();
+
+
+setTimeout(demo, 1000);

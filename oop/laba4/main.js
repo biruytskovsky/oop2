@@ -1,12 +1,3 @@
-/**
- * @interface PropertyChangedListenerProtocol
- * @method onPropertyChanged(obj, propertyName)no
- */
-
-/**
- * @interface PropertyChangingListenerProtocol
- * @method onPropertyChanging(obj, propertyName, oldValue, newValue) -> boolean
- */
 
 class Observable {
     constructor(initialData = {}) {
